@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>El Niño Climate Alert - Hackathon Project</title>
+    <style>
+        /* --- CSS Variables & Reset --- */
+        :root {
+            --primary: #0f766e;      /* Deep Teal */
+            --primary-light: #14b8a6;
+            --secondary: #0369a1;    /* Ocean Blue */
+            --accent: #f59e0b;       /* Warm Amber */
+            --danger: #dc2626;       /* Alert Red */
+            --bg-light: #f0f9ff;     /* Soft Sky Background */
+            --surface: #ffffff;
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+            --radius: 12px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+
+        /* --- Demo Banner --- */
+        .demo-banner {
+            background-color: #1e293b;
+            color: #fbbf24;
+            text-align: center;
+            padding: 8px 16px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        /* --- Navigation --- */
+        nav {
+            background-color: var(--surface);
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1.5rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-dark);
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: color 0.2s;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-dark);
+        }
+
+        /* --- General Layout --- */
+        section {
+            padding: 4rem 1.5rem;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .section-header h2 {
+            font-size: 2rem;
+            color: var(--text-dark);
+            margin-bottom: 0.5rem;
+        }
+
+        .section-header p {
+            color: var(--text-muted);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .demo-badge {
+            display: inline-block;
+            background-color: #fef3c7;
+            color: #b45309;
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 999px;
+            margin-left: 8px;
+            vertical-align: middle;
+        }
+
+        /* --- 1. Hero / Home Section --- */
+        .hero {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            text-align: center;
+            padding: 5rem 1.5rem;
+            max-width: 100%;
+        }
+
+        .hero-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .hero h1 {
+            font-size: 2.75rem;
+            margin-bottom: 1rem;
+            line-height: 1.2;
+        }
+
+        .hero p {
+            font-size: 1.15rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+
+        .btn {
+            display: inline-block;
+            background-color: var(--accent);
+            color: #1e293b;
+            padding: 0.85rem 1.75rem;
+            border-radius: 8px;
+            font-weight: 700;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            transition: transform 0.2s, opacity 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            opacity: 0.95;
+        }
+
+        .status-strip {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.25rem;
+            margin-top: 3rem;
+        }
+
+        .stat-box {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(8px);
+            padding: 1.25rem;
+            border-radius: var(--radius);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .stat-box .value {
+            font-size: 1.75rem;
+            font-weight: 800;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-box .label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        /* --- 2. Climate Alerts --- */
+        .alerts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .alert-card {
+            background: var(--surface);
+            padding: 1.5rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border-left: 6px solid var(--accent);
+        }
+
+        .alert-card.high { border-left-color: var(--danger); }
+        .alert-card.moderate { border-left-color: var(--accent); }
+        .alert-card.info { border-left-color: var(--secondary); }
+
+        .alert-tag {
+            display: inline-block;
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            padding: 4px 10px;
+            border-radius: 6px;
+            margin-bottom: 0.75rem;
+        }
+
+        .high .alert-tag { background: #fee2e2; color: #991b1b; }
+        .moderate .alert-tag { background: #fef3c7; color: #92400e; }
+        .info .alert-tag { background: #e0f2fe; color: #075985; }
+
+        .alert-card h3 {
+            margin-bottom: 0.5rem;
+            font-size: 1.2rem;
+        }
+
+        .alert-meta {
+            margin-top: 1rem;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        /* --- 3. Rainfall Information --- */
+        .rainfall-card {
+            background: var(--surface);
+            padding: 2rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        .chart-container {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            height: 240px;
+            padding: 2rem 1rem 0.5rem;
+            border-bottom: 2px solid #cbd5e1;
+            gap: 1rem;
+        }
+
+        .bar-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+            height: 100%;
+            justify-content: flex-end;
+        }
+
+        .bars {
+            display: flex;
+            align-items: flex-end;
+            gap: 6px;
+            height: 100%;
+        }
+
+        .bar {
+            width: 24px;
+            border-radius: 6px 6px 0 0;
+            transition: height 0.6s ease;
+            position: relative;
+        }
+
+        .bar.normal { background-color: #94a3b8; }
+        .bar.forecast { background-color: var(--secondary); }
+
+        .bar-label {
+            margin-top: 0.75rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--text-dark);
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .legend-color {
+            width: 14px;
+            height: 14px;
+            border-radius: 4px;
+        }
+
+        /* --- 4. Smart Irrigation Calculator --- */
+        .irrigation-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            background: var(--surface);
+            padding: 2rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .form-group select,
+        .form-group input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 1rem;
+            background-color: #f8fafc;
+        }
+
+        .result-box {
+            background: #f0fdfa;
+            border: 2px solid var(--primary-light);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .result-box h3 {
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        .result-detail {
+            margin-bottom: 0.75rem;
+            font-size: 1.05rem;
+        }
+
+        .result-highlight {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--secondary);
+            margin: 0.5rem 0;
+        }
+
+        /* --- 5. Water Conservation Tips --- */
+        .tips-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .tip-card {
+            background: var(--surface);
+            padding: 1.5rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            transition: transform 0.2s;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .tip-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .tip-icon {
+            font-size: 2rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .tip-card h3 {
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+        }
+
+        .tip-check {
+            margin-top: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+
+        .pledge-counter {
+            text-align: center;
+            margin-top: 2rem;
+            padding: 1.25rem;
+            background: #e0f2fe;
+            border-radius: var(--radius);
+            font-weight: 700;
+            color: #075985;
+        }
+
+        /* --- Footer --- */
+        footer {
+            background-color: #0f172a;
+            color: #cbd5e1;
+            text-align: center;
+            padding: 2rem 1.5rem;
+            margin-top: 3rem;
+            font-size: 0.9rem;
+        }
+
+        /* --- Mobile Responsive --- */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+                flex-direction: column;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                width: 100%;
+                background: var(--surface);
+                padding: 1rem 1.5rem;
+                box-shadow: var(--shadow);
+            }
+
+            .nav-links.active {
+                display: flex;
+            }
+
+            .menu-toggle {
+                display: block;
+            }
+
+            .hero h1 {
+                font-size: 2rem;
+            }
+
+            .irrigation-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .bar {
+                width: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Demo Disclaimer Banner -->
+    <div class="demo-banner">
+        ⚠️ HACKATHON PROTOTYPE: All climate figures, forecasts, and alerts shown below are DEMO DATA for demonstration purposes.
+    </div>
+
+    <!-- Navigation -->
+    <nav>
+        <div class="nav-container">
+            <a href="#home" class="logo">🌍 El Niño Climate Alert</a>
+            <button class="menu-toggle" id="menuToggle" aria-label="Toggle Menu">☰</button>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#alerts">Climate Alerts</a></li>
+                <li><a href="#rainfall">Rainfall Info</a></li>
+                <li><a href="#irrigation">Smart Irrigation</a></li>
+                <li><a href="#tips">Water Tips</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- 1. Home Section -->
+    <header class="hero" id="home">
+        <div class="hero-content">
+            <h1>Early Climate Alerts for Smarter Farming & Water Safety</h1>
+            <p>Stay ahead of El Niño weather patterns with localized heat alerts, rainfall forecasts, smart irrigation planning, and practical water-saving tips.</p>
+            <a href="#alerts" class="btn">View Active Alerts</a>
+
+            <div class="status-strip">
+                <div class="stat-box">
+                    <div class="value">Moderate</div>
+                    <div class="label">El Niño Phase (Demo)</div>
+                </div>
+                <div class="stat-box">
+                    <div class="value">+1.4°C</div>
+                    <div class="label">Sea Temp Anomaly (Demo)</div>
+                </div>
+                <div class="stat-box">
+                    <div class="value">-18%</div>
+                    <div class="label">Est. Rainfall Shift (Demo)</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 2. Climate Alerts Section -->
+    <section id="alerts">
+        <div class="section-header">
+            <h2>Active Climate Alerts <span class="demo-badge">DEMO DATA</span></h2>
+            <p>Simulated regional advisories showing how our alert dashboard highlights weather risks during an El Niño event.</p>
+        </div>
+
+        <div class="alerts-grid">
+            <div class="alert-card high">
+                <span class="alert-tag">High Priority</span>
+                <h3>Heatwave Watch</h3>
+                <p>Daytime temperatures are projected to stay 3–4°C above average for the next 5 days. Avoid outdoor work between 12 PM and 4 PM.</p>
+                <div class="alert-meta">📍 Sample Region: Central Plains | Updated: Demo</div>
+            </div>
+
+            <div class="alert-card moderate">
+                <span class="alert-tag">Moderate Advisory</span>
+                <h3>Delayed Rainfall Window</h3>
+                <p>Lighter than normal rainfall expected over the next two weeks. Delay non-essential water-heavy planting and check soil moisture.</p>
+                <div class="alert-meta">📍 Sample Region: Coastal Belt | Updated: Demo</div>
+            </div>
+
+            <div class="alert-card info">
+                <span class="alert-tag">Water Supply Notice</span>
+                <h3>Reservoir Conservation</h3>
+                <p>Local reservoir storage is currently at 62% of seasonal average. Residents and farms are encouraged to switch to drip or evening watering.</p>
+                <div class="alert-meta">📍 Sample Region: All Zones | Updated: Demo</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. Rainfall Information Section -->
+    <section id="rainfall">
+        <div class="section-header">
+            <h2>Rainfall Information <span class="demo-badge">DEMO DATA</span></h2>
+            <p>Comparison of historical average monthly rainfall (mm) versus a simulated El Niño forecast.</p>
+        </div>
+
+        <div class="rainfall-card">
+            <div class="chart-container" id="rainfallChart">
+                <!-- Bars generated by JavaScript -->
+            </div>
+            <div class="legend">
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #94a3b8;"></div>
+                    <span>Normal Average (mm)</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #0369a1;"></div>
+                    <span>El Niño Forecast (mm - Demo)</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. Smart Irrigation Section -->
+    <section id="irrigation">
+        <div class="section-header">
+            <h2>Smart Irrigation Planner <span class="demo-badge">DEMO TOOL</span></h2>
+            <p>Estimate the best watering schedule based on your crop, soil type, and field size to save water during dry spells.</p>
+        </div>
+
+        <div class="irrigation-grid">
+            <div>
+                <div class="form-group">
+                    <label for="cropType">Select Crop Type</label>
+                    <select id="cropType">
+                        <option value="wheat">Wheat (Moderate Water Need)</option>
+                        <option value="cotton">Cotton (Low–Moderate Water Need)</option>
+                        <option value="vegetables">Vegetables (High Water Need)</option>
+                        <option value="rice">Rice (Very High Water Need)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="soilType">Soil Type</label>
+                    <select id="soilType">
+                        <option value="loamy">Loamy Soil (Balanced Retention)</option>
+                        <option value="sandy">Sandy Soil (Drains Quickly)</option>
+                        <option value="clay">Clay Soil (Holds Water Longer)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="areaSize">Farm / Garden Area (in sq. meters)</label>
+                    <input type="number" id="areaSize" value="100" min="10" max="50000">
+                </div>
+
+                <button class="btn" onclick="calculateIrrigation()" style="width: 100%;">Calculate Plan</button>
+            </div>
+
+            <div class="result-box" id="irrigationResult">
+                <h3>Recommended Schedule</h3>
+                <p class="result-detail">💧 Estimated Water Need: <span class="result-highlight" id="waterNeed">350 L / session</span></p>
+                <p class="result-detail">🕒 Best Time to Water: <strong id="bestTime">6:00 AM – 7:30 AM</strong></p>
+                <p class="result-detail">📅 Frequency: <strong id="frequency">Every 3 days</strong></p>
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.5rem;">*Note: This is a simplified demo formula for educational and hackathon purposes.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. Water Conservation Tips Section -->
+    <section id="tips">
+        <div class="section-header">
+            <h2>Water Conservation Tips</h2>
+            <p>Check off the actions you plan to follow to help conserve water during dry El Niño seasons.</p>
+        </div>
+
+        <div class="tips-grid">
+            <div class="tip-card">
+                <div>
+                    <div class="tip-icon">💧</div>
+                    <h3>Use Drip Irrigation</h3>
+                    <p>Deliver water directly to plant roots to cut down evaporation losses compared to overhead sprinklers.</p>
+                </div>
+                <label class="tip-check">
+                    <input type="checkbox" class="tip-checkbox" onchange="updatePledgeCount()"> I'll try this
+                </label>
+            </div>
+
+            <div class="tip-card">
+                <div>
+                    <div class="tip-icon">🍂</div>
+                    <h3>Apply Mulch</h3>
+                    <p>Cover bare soil around crops and garden plants with dry leaves or straw to lock in moisture and keep roots cool.</p>
+                </div>
+                <label class="tip-check">
+                    <input type="checkbox" class="tip-checkbox" onchange="updatePledgeCount()"> I'll try this
+                </label>
+            </div>
+
+            <div class="tip-card">
+                <div>
+                    <div class="tip-icon">🌧️</div>
+                    <h3>Harvest Rainwater</h3>
+                    <p>Collect roof runoff in covered barrels or tanks so you have reserve water ready for dry weeks.</p>
+                </div>
+                <label class="tip-check">
+                    <input type="checkbox" class="tip-checkbox" onchange="updatePledgeCount()"> I'll try this
+                </label>
+            </div>
+
+            <div class="tip-card">
+                <div>
+                    <div class="tip-icon">🌅</div>
+                    <h3>Water Early or Late</h3>
+                    <p>Irrigate during early morning or evening hours when sunlight is lower and water doesn't evaporate as fast.</p>
+                </div>
+                <label class="tip-check">
+                    <input type="checkbox" class="tip-checkbox" onchange="updatePledgeCount()"> I'll try this
+                </label>
+            </div>
+        </div>
+
+        <div class="pledge-counter" id="pledgeCounter">
+            You have pledged to follow 0 out of 4 water-saving habits!
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <p><strong>El Niño Climate Alert</strong> — Hackathon Prototype</p>
+        <p style="margin-top: 0.4rem; opacity: 0.8;">All weather metrics, forecasts, and alerts are <strong>demo data</strong> created for demonstration.</p>
+    </footer>
+
+    <!-- JavaScript -->
+    <script>
+        // 1. Mobile Navigation Toggle
+        const menuToggle = document.getElementById('menuToggle');
+        const navLinks = document.getElementById('navLinks');
+
+        menuToggle.addEventListener('click', () => {
+            navLinks.classList.toggle('active');
+        });
+
+        // Close mobile menu when a link is clicked
+        document.querySelectorAll('.nav-links a').forEach(link => {
+            link.addEventListener('click', () => {
+                navLinks.classList.remove('active');
+            });
+        });
+
+        // 2. Rainfall Bar Chart (Demo Data)
+        const rainfallData = [
+            { month: 'Jun', normal: 160, forecast: 120 },
+            { month: 'Jul', normal: 240, forecast: 185 },
+            { month: 'Aug', normal: 210, forecast: 155 },
+            { month: 'Sep', normal: 140, forecast: 100 },
+            { month: 'Oct', normal: 80, forecast: 55 }
+        ];
+
+        const chartContainer = document.getElementById('rainfallChart');
+        const maxRain = 250; // Scale reference in mm
+
+        rainfallData.forEach(item => {
+            const normalHeight = (item.normal / maxRain) * 100;
+            const forecastHeight = (item.forecast / maxRain) * 100;
+
+            const group = document.createElement('div');
+            group.className = 'bar-group';
+            group.innerHTML = `
+                <div class="bars">
+                    <div class="bar normal" style="height: ${normalHeight}%" title="Normal: ${item.normal} mm"></div>
+                    <div class="bar forecast" style="height: ${forecastHeight}%" title="Demo Forecast: ${item.forecast} mm"></div>
+                </div>
+                <div class="bar-label">${item.month}</div>
+            `;
+            chartContainer.appendChild(group);
+        });
+
+        // 3. Smart Irrigation Calculator (Demo Logic)
+        function calculateIrrigation() {
+            const crop = document.getElementById('cropType').value;
+            const soil = document.getElementById('soilType').value;
+            const area = parseFloat(document.getElementById('areaSize').value) || 0;
+
+            if (area <= 0) {
+                alert('Please enter a valid area size greater than 0.');
+                return;
+            }
+
+            // Base liters per sq. meter per session (simplified demo values)
+            const cropRates = {
+                wheat: 3.5,
+                cotton: 2.8,
+                vegetables: 4.5,
+                rice: 6.5
+            };
+
+            const soilMultipliers = {
+                loamy: 1.0,
+                sandy: 1.2,
+                clay: 0.85
+            };
+
+            const frequencies = {
+                sandy: 'Every 2 days (fast draining)',
+                loamy: 'Every 3 days',
+                clay: 'Every 4–5 days (retains moisture)'
+            };
+
+            const totalLiters = Math.round(area * cropRates[crop] * soilMultipliers[soil]);
+
+            document.getElementById('waterNeed').textContent = `${totalLiters.toLocaleString()} L / session`;
+            document.getElementById('bestTime').textContent = crop === 'rice' ? '5:30 AM – 7:00 AM' : '6:00 AM – 7:30 AM';
+            document.getElementById('frequency').textContent = frequencies[soil];
+        }
+
+        // 4. Water Conservation Pledge Counter
+        function updatePledgeCount() {
+            const checkboxes = document.querySelectorAll('.tip-checkbox');
+            const checkedCount = Array.from(checkboxes).filter(cb => cb.checked).length;
+            const counter = document.getElementById('pledgeCounter');
+
+            if (checkedCount === checkboxes.length) {
+                counter.textContent = `Awesome! You pledged all ${checkedCount} out of ${checkboxes.length} water-saving habits! 💧`;
+            } else {
+                counter.textContent = `You have pledged to follow ${checkedCount} out of ${checkboxes.length} water-saving habits!`;
+            }
+        }
+    </script>
+</body>
+</html>
